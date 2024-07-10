@@ -1,7 +1,4 @@
-# Classe `Repository<TDbContext>`
-
-Cette classe implémente des méthodes pour ajouter des entités à un contexte de base de données utilisant Entity Framework Core.
-
+ 
 ## Sommaire des Méthodes
 
 1. [Ajouter une Entité](#ajouter-une-entité)
@@ -155,10 +152,7 @@ Console.WriteLine("Valeurs de clé primaire insérées : ");
 foreach (var value in primaryKeyValues)
 {
     Console.WriteLine(value);
-}
-
-// Sauvegarde des modifications dans la base de données de manière asynchrone
-await repository.SaveChangesAsync();
+} 
 ```
 ---
 
@@ -184,8 +178,5 @@ var newProducts = new List<Product>
 };
 
 // Appel de la méthode InsertAsync sur votre repository
-await repository.InsertAsync(newProducts);
-
-// Sauvegarde des modifications dans la base de données de manière asynchrone
-await repository.SaveChangesAsync();
+await repository.InsertAsync(newProducts); 
 ```
