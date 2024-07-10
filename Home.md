@@ -14,7 +14,7 @@ Ce wiki documente les différentes parties du projet EFCore.Repository. Vous tro
 
 ## Sections
 
-- [Méthodes d'ajout](Méthodes d'ajout)
+- [Méthodes d'ajout](Méthodes-d'ajout)
 - [Méthodes de mise à jour](Update-Methods)
 - [Méthodes de suppression](Delete-Methods)
 - [Requêtes de lecture](Read-Queries)
