@@ -1,7 +1,7 @@
 # Bienvenue sur le Wiki de EFCore.Repository
 
 
-Ne vous répétez pas. GenericRepository fournit une implémentation du pattern repository, vous permettant de vous concentrer sur votre modèle de domaine et vos règles métier, plutôt que de lutter avec une technologie de mappage de données spécifique (bien que certaines connaissances restent nécessaires pour la configuration du mapping). Vous pouvez commencer à charger et sauvegarder des données dans le stockage de données de manière extrêmement rapide. Si le repository générique ne prend pas en charge une fonctionnalité demandée nativement, vous pouvez toujours utiliser très facilement le mapper de données sous-jacent.
+Ne vous répétez pas. GenericRepository simplifie l'implémentation du pattern repository, vous permettant de vous concentrer sur votre modèle de domaine et vos règles métier. Chargez et sauvegardez vos données rapidement dans le stockage de données. Si besoin, utilisez facilement le mapper de données  pour les fonctionnalités spécifiques.
 
 ## Introduction
 Ce wiki documente les différentes parties du projet EFCore.Repository. Vous trouverez ici des informations sur les méthodes d'ajout, de mise à jour, de suppression, et bien plus encore.
@@ -18,6 +18,8 @@ Ce wiki documente les différentes parties du projet EFCore.Repository. Vous tro
 
 ## À propos
 EFCore.Repository est une bibliothèque pour simplifier les opérations de base de données avec Entity Framework Core. Pour plus d'informations, visitez la page du dépôt [GitHub](https://github.com/ahmedOumezzine/EFCore.Repository).
+## Feedback
+Nous aimerions recevoir vos retours sur les fonctionnalités manquantes dans notre projet. Notre couche est très fine et facile à étendre pour ajouter de nouvelles fonctionnalités. Les contributeurs sont les bienvenus !
 
 ## Contact
 Pour toute question ou suggestion, veuillez ouvrir une [issue](https://github.com/ahmedOumezzine/EFCore.Repository/issues) ou nous contacter à ahmedoumezzine@outlook.fr.
