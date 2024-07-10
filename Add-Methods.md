@@ -11,8 +11,8 @@
 ---
 
 ## Ajouter une Entité
-
-- **Description** : Ajoute synchronement une entité unique au contexte de base de données.
+### Description
+ Ajoute synchronement une entité unique au contexte de base de données.
 - **Paramètres** : `TEntity entity` (l'entité à ajouter).
 - **Exceptions** : Lance `ArgumentNullException` si `entity` est null.
 ### Exemple d'Utilisation de la Méthode `Add`
@@ -37,8 +37,8 @@ repository.SaveChanges();
 ---
 
 ## Ajouter une Entité de Manière Asynchrone
-
-- **Description** : Ajoute de manière asynchrone une entité unique au contexte de base de données.
+### Description
+  Ajoute de manière asynchrone une entité unique au contexte de base de données.
 - **Paramètres** : 
   - `TEntity entity` (l'entité à ajouter).
   - `CancellationToken cancellationToken` (jeton d'annulation optionnel).
@@ -69,7 +69,8 @@ await repository.SaveChangesAsync();
 
 ## Ajouter une Collection d'Entités
 
-- **Description** : Ajoute synchronement une collection d'entités au contexte de base de données.
+### Description
+ Ajoute synchronement une collection d'entités au contexte de base de données.
 - **Paramètres** : `IEnumerable<TEntity> entities` (la collection d'entités à ajouter).
 - **Exceptions** : Lance `ArgumentNullException` si `entities` est null.
 ### Exemple d'Utilisation de la Méthode `Add` avec une Collection d'Entités
@@ -96,7 +97,9 @@ repository.SaveChanges();
 
 ## Ajouter une Collection d'Entités de Manière Asynchrone
 
-- **Description** : Ajoute de manière asynchrone une collection d'entités au contexte de base de données.
+
+### Description
+ Ajoute de manière asynchrone une collection d'entités au contexte de base de données.
 - **Paramètres** : 
   - `IEnumerable<TEntity> entities` (la collection d'entités à ajouter).
   - `CancellationToken cancellationToken` (jeton d'annulation optionnel).
@@ -125,7 +128,9 @@ await repository.SaveChangesAsync();
 
 ## Insérer une Entité de Manière Asynchrone
 
-- **Description** : Insère de manière asynchrone une entité unique dans le contexte de base de données et retourne ses valeurs de clé primaire.
+
+### Description
+ Insère de manière asynchrone une entité unique dans le contexte de base de données et retourne ses valeurs de clé primaire.
 - **Paramètres** : 
   - `TEntity entity` (l'entité à insérer).
   - `CancellationToken cancellationToken` (jeton d'annulation optionnel).
@@ -158,7 +163,10 @@ foreach (var value in primaryKeyValues)
 
 ## Insérer une Collection d'Entités de Manière Asynchrone
 
-- **Description** : Insère de manière asynchrone une collection d'entités dans le contexte de base de données.
+
+### Description
+
+ Insère de manière asynchrone une collection d'entités dans le contexte de base de données.
 - **Paramètres** : 
   - `IEnumerable<TEntity> entities` (la collection d'entités à insérer).
   - `CancellationToken cancellationToken` (jeton d'annulation optionnel).
