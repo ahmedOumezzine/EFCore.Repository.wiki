@@ -1,12 +1,37 @@
 # Configurations et Paramètres
 
-## Introduction
-Cette page documente les configurations et les paramètres disponibles dans le projet EFCore.Repository.
+# Méthode `AddGenericRepository<TDbContext>`
 
-## Exemple de configuration globale
+## Description
+
+Ajoute les services de repository génériques au conteneur d'injection de dépendances de .NET.
+
+## Paramètres
+
+- **TDbContext** : Votre <see cref="DbContext"/> EF Core.
+- **IServiceCollection services** : Le type à étendre.
+- **ServiceLifetime lifetime** : La durée de vie du service. Par défaut, `ServiceLifetime.Scoped`.
+
+## Retourne
+
+Retourne <see cref="IServiceCollection"/>.
+
+## Exceptions
+
+- **ArgumentNullException** : Lancée si `services` est `null`.
+
+## Exemple d'Utilisation
+
 ```csharp
-public class AppSettings
+public class Startup
 {
-    public string ConnectionString { get; set; }
-    public bool EnableLogging { get; set; }
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddDbContext<MyDbContext>(options =>
+            options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+
+        services.AddGenericRepository<MyDbContext>();
+        
+        // Autres services...
+    }
 }
