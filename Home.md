@@ -15,10 +15,10 @@ Ce wiki documente les différentes parties du projet EFCore.Repository. Vous tro
 ## Sections
 
 - [Méthodes d'ajout](Méthodes-d'ajout)
-- [Méthodes de mise à jour](Update-Methods)
-- [Méthodes de suppression](Delete-Methods)
-- [Requêtes de lecture](Read-Queries)
-- [Gestion des transactions](Transaction-Management)
+- [Méthodes de mise à jour](Méthodes-de-mise-à-jour)
+- [Méthodes de suppression](Méthodes-de-suppression)
+- [Requêtes de lecture](Méthodes-de-Récupération)
+- [Méthodes de Requêtes SQL](Méthodes-de-Requêtes-SQL)
 - [Configurations et paramètres](Configuration-Settings)
 
 
