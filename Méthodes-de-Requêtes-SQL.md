@@ -17,10 +17,12 @@
 
 - **Exemple d'Utilisation :**
 
-  ```
+```
   int rowsAffected = await repository.ExecuteSqlCommandAsync("DELETE FROM Products WHERE Price < 50");
- ```
+```
+
 ### Overload 2
+
 Description : Exécute de manière asynchrone la requête SQL spécifiée contre la base de données avec des paramètres.
 
 Paramètres :
