@@ -1,285 +1,170 @@
-# 🗑️ Méthodes de Suppression dans le Repository
+# ➖ Méthodes de Suppression dans le Repository
 
-Cette page décrit les méthodes disponibles dans `DeleteRepository` pour
-supprimer des entités de la base de données.
-Le repository prend en charge à la fois **le soft delete** (marquer
-comme supprimé) et **le hard delete** (suppression physique), selon la
-configuration.
+Ce repository fournit un ensemble complet de méthodes pour **supprimer, restaurer et purger** des entités, avec prise en charge du **soft delete** par défaut et du **hard delete** quand nécessaire.
 
-> ⚠️ **Soft Delete activé par défaut** :\
-> Les méthodes `Remove` et `DeleteAsync` mettent `IsDeleted = true` et
-> `DeletedOnUtc = now` au lieu de supprimer physiquement l'entité.
+> ⚠️ **Soft Delete activé par défaut**  
+> Les méthodes comme `DeleteAsync`, `Remove`, etc. ne suppriment pas physiquement l'entité. Elles marquent simplement `IsDeleted = true` et `DeletedOnUtc = DateTime.UtcNow`.
 
-------------------------------------------------------------------------
+---
 
-## 🔧 Méthodes disponibles
+## 🧩 Méthodes de Base (Soft Delete)
 
 ### 1. `Remove<TEntity>(TEntity entity)`
+Marque une entité comme supprimée (**soft delete**) sans sauvegarder immédiatement.
 
-Supprime de manière **synchronisée** une entité du contexte (**soft
-delete**).
+**Paramètres :**
+| Paramètre | Description |
+|---------|-----------|
+| `entity` | L'entité à supprimer. Ne doit pas être `null`. |
 
-#### Paramètres
-| Paramètre  |   Description|
-| ------------ | ------------ |
-|   `entity`   |   L'entité à supprimer. Ne doit pas être `null`.|
+**Exceptions :**
+| Exception | Condition |
+|---------|---------|
+| `ArgumentNullException` | Si `entity` est `null`. |
 
- 
-
-#### Exceptions
-| Exception  |   Condition|
-| ------------ | ------------ |
-|   `ArgumentNullException`   |    ``   Lancée si `entity` est `null`.|
-
-#### Exemple
-
-``` csharp
+**Exemple :**
+```csharp
 var product = await repository.GetByIdAsync<Product>(productId);
 repository.Remove(product);
 await repository.SaveChangesAsync();
 ```
 
-------------------------------------------------------------------------
-
 ### 2. `Remove<TEntity>(IEnumerable<TEntity> entities)`
+Marque une collection d’entités comme supprimées (soft delete) sans sauvegarder.
 
-Supprime de manière **synchronisée** une collection d'entités (**soft
-delete**).
-
-#### Paramètres
- 
-| Paramètre  |Description   |
-| ------------ | ------------ |
-|   `entities`   |  La collection d'entités à supprimer. Ne doit pas être `null`. |
-#### Exceptions
-| Exception  |Condition   |
-| ------------ | ------------ |
-| `ArgumentNullException`   |      Lancée si `entities` est `null`. |
- 
-
-#### Exemple
-
-``` csharp
+**Exemple :**
+```csharp
 var products = await repository.GetListAsync<Product>(p => p.CategoryId == 5);
 repository.Remove(products);
 await repository.SaveChangesAsync();
 ```
 
-------------------------------------------------------------------------
+### 3. `DeleteAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default)`
+Supprime asynchrone une entité (soft delete) et sauvegarde les modifications.
 
-### 3. `DeleteAsync<TEntity>(TEntity entity, CancellationToken = default)`
+**Retourne :** `Task<int>` → Nombre de lignes affectées.
 
-Supprime de manière **asynchrone** une entité et enregistre les
-modifications (**soft delete**).
-
-#### Paramètres
-| Paramètre  |  Description |
-| ------------ | ------------ |
-|  `entities`   |  Collection d'entités à supprimer. Ne doit pas être `null`. |
-|   `cancellationToken`   |  Jeton d'annulation optionnel. |
- 
-
-#### Retourne
-
-`Task<int>` → Le nombre d'entités affectées (généralement 1).
-
-#### Exceptions
-
-  Exception                 Condition
-  ------------------------- --------------------------------
-  `ArgumentNullException`   Lancée si `entity` est `null`.
-
-#### Exemple
-
-``` csharp
-var product = await repository.GetByIdAsync<Product>(productId);
+**Exemple :**
+```csharp
 await repository.DeleteAsync(product);
 ```
 
-------------------------------------------------------------------------
+### 4. `DeleteAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)`
+Supprime asynchrone une collection d’entités (soft delete) avec sauvegarde.
 
-### 4. `DeleteAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken = default)`
-
-Supprime de manière **asynchrone** une collection d'entités et
-enregistre les modifications (**soft delete**).
-
-#### Paramètres
-| Paramètre  |  Description |
-| ------------ | ------------ |
-|  `entities`   |  Collection d'entités à supprimer. Ne doit pas être `null`. |
-|   `cancellationToken`   |  Jeton d'annulation optionnel. |
-
- 
-
-#### Retourne
-
-`Task<int>` → Le nombre d'entités affectées.
-
-#### Exceptions
-| Exception  |  Condition |
-| ------------ | ------------ |
-|   `ArgumentNullException`     |  Lancée si `entities` est `null`. |
- 
-#### Exemple
-
-``` csharp
-var products = await repository.GetListAsync<Product>(p => p.IsObsolete);
-await repository.DeleteAsync(products);
+**Exemple :**
+```csharp
+var obsoleteProducts = await repository.GetListAsync<Product>(p => p.IsObsolete);
+await repository.DeleteAsync(obsoleteProducts);
 ```
 
-------------------------------------------------------------------------
+---
 
-## 🚀 Méthodes avancées (recommandées)
+## ⚡ Méthodes Avancées (Recommandées)
 
-### 5. `DeleteIfExistsAsync<TEntity>(TEntity entity, CancellationToken = default)`
+### 5. `DeleteIfExistsAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default)`
+Ne supprime que si l’entité existe en base.
 
-Supprime une entité seulement si elle existe (**soft delete**).
+**Retourne :** `Task<bool>` → true si supprimée, false si non trouvée.
 
-#### Retourne
-
-`Task<bool>` → `true` si l'entité a été trouvée et supprimée, `false`
-sinon.
-
-#### Exemple
-
-``` csharp
-bool deleted = await repository.DeleteIfExistsAsync<Product>(product);
+**Exemple :**
+```csharp
+bool deleted = await repository.DeleteIfExistsAsync(product);
 if (deleted) Console.WriteLine("Produit supprimé.");
 ```
 
-------------------------------------------------------------------------
+### 6. `TryDeleteAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default)`
+Tente de supprimer sans lever d’exception.
 
-### 6. `TryDeleteAsync<TEntity>(TEntity entity, CancellationToken = default)`
+**Retourne :** `Task<bool>` → true si succès, false en cas d’erreur.
 
-Tente de supprimer une entité sans lever d'exception (**soft delete**).
-
-#### Retourne
-
-`Task<bool>` → `true` si la suppression a réussi, `false` en cas
-d'erreur.
-
-#### Utilité
-
-Idéal pour les **batchs** ou les **importations**.
-
-#### Exemple
-
-``` csharp
+**Exemple :**
+```csharp
 bool success = await repository.TryDeleteAsync(product);
-if (!success) Log("Échec de suppression");
+if (!success) Log("Échec de suppression du produit.");
 ```
 
-------------------------------------------------------------------------
+### 7. `HardDeleteAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default)`
+Supprime physiquement l’entité (hard delete).
 
-### 7. `HardDeleteAsync<TEntity>(TEntity entity, CancellationToken = default)`
-
-Supprime **physiquement** l'entité (**hard delete**), en contournant le
-soft delete.
-
-> ⚠️ **Attention** : Utilisez avec précaution --- la suppression est
-> **irréversible**.
-
-#### Exemple
-
-``` csharp
+**Exemple :**
+```csharp
 await repository.HardDeleteAsync(permanentProduct);
 ```
 
-------------------------------------------------------------------------
-
 ### 8. `DeleteFromQueryAsync<TEntity>(Expression<Func<TEntity, bool>> predicate)`
+Supprime sans charger en mémoire toutes les entités correspondant au prédicat.
+> ✅ EF Core 7+ requis
+> ✅ Très performant pour les grosses suppressions
+> ❌ Ne déclenche pas les événements EF (Change Tracking)
 
-Supprime sans chargement en mémoire toutes les entités correspondant à
-la condition (EF Core 7+).
-
-#### Performances
-
-Très efficace pour les **grosses suppressions**.
-
-#### Exemple
-
-``` csharp
+**Exemple :**
+```csharp
 await repository.DeleteFromQueryAsync<User>(
     u => u.IsDeleted && u.LastLogin < DateTime.UtcNow.AddMonths(-6)
 );
 ```
+
 ---
 
-## ♻️ Méthodes de restauration et suppression conditionnelle
+## ♻️ Méthodes de Restauration & Suppression Conditionnelle
 
-### 9. `RestoreAsync<TEntity>(TEntity entity, CancellationToken = default)`
-Restaure une entité supprimée logiquement en remettant `IsDeleted = false` et en réinitialisant `DeletedOnUtc`.
+### 9. `RestoreAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default)`
+Restaure une entité soft-deleted.
 
-#### Paramètres
-| Paramètre           | Description |
-|---------------------|-------------|
-| `entity`            | L'entité à restaurer. Ne doit pas être `null`. |
-| `cancellationToken` | Jeton d'annulation optionnel. |
+**Retourne :** `Task<int>` → Nombre de lignes affectées.
 
-#### Retourne
-`Task<int>` → Le nombre de lignes affectées (0 si l'entité n'était pas supprimée).
-
-#### Exceptions
-| Exception              | Condition                   |
-|------------------------|-----------------------------|
-| `ArgumentNullException` | Lancée si `entity` est `null`. |
-
-#### Exemple
+**Exemple :**
 ```csharp
-var product = await repository.GetByIdAsync<Product>(productId);
-await repository.RestoreAsync(product);
+await repository.RestoreAsync(deletedProduct);
 ```
 
-### 10. `DeleteRangeByConditionAsync<TEntity>(Expression<Func<TEntity, bool>> predicate, CancellationToken = default)`
-Supprime logiquement (**soft delete**) toutes les entités correspondant à une condition donnée.
+### 10. `DeleteRangeByConditionAsync<TEntity>(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)`
+Soft delete toutes les entités correspondant à une condition.
 
-#### Paramètres
-| Paramètre           | Description |
-|---------------------|-------------|
-| `predicate`         | Condition de filtrage (ex. `x => x.CreatedOnUtc < threshold`). |
-| `cancellationToken` | Jeton d'annulation optionnel. |
-
-#### Retourne
-`Task<int>` → Le nombre d'entités marquées comme supprimées.
-
-#### Exemple
+**Exemple :**
 ```csharp
 int count = await repository.DeleteRangeByConditionAsync<User>(
     u => u.LastLogin < DateTime.UtcNow.AddYears(-2)
 );
-Console.WriteLine($"{count} utilisateurs supprimés.");
+Console.WriteLine($"{count} utilisateurs marqués comme supprimés.");
 ```
-------------------------------------------------------------------------
 
-## 📌 Bonnes pratiques 
+---
 
-✅ **Utiliser `DeleteAsync` plutôt que `Remove + SaveChanges`**  
-→ Code plus clair, moins d’erreurs liées à l’oubli du `SaveChangesAsync`.
+## 🧹 Méthodes de Maintenance
 
-✅ **Privilégier `DeleteIfExistsAsync` pour éviter les erreurs 404**  
-→ Idéal dans les APIs REST, permet de supprimer sans vérifier l’existence au préalable.
+### 11. `PurgeSoftDeletedAsync<TEntity>(DateTime threshold, CancellationToken cancellationToken = default)`
+Supprime physiquement les entités soft-deleted plus anciennes qu’un seuil.
 
-✅ **Utiliser `TryDeleteAsync` pour les opérations groupées**  
-→ Rend le code plus robuste lors d’imports massifs ou de traitements batch.
+**Exemple :**
+```csharp
+await repository.PurgeSoftDeletedAsync<Order>(DateTime.UtcNow.AddMonths(-6));
+```
 
-✅ **Éviter `HardDeleteAsync` sauf cas exceptionnels**  
-→ Préserve l’historique et l’audit (ex. RGPD, conformité).
+### 12. `DeleteAndReturnAsync<TEntity>(object id, CancellationToken cancellationToken = default)`
+Charge, soft-delete, et retourne l’entité avant suppression.
 
-✅ **Préférer `DeleteFromQueryAsync` ou `DeleteRangeByConditionAsync` pour les gros volumes**  
-→ Ces méthodes évitent de charger inutilement les entités en mémoire, ce qui améliore considérablement les performances.
+**Retourne :** `Task<TEntity?>` → L’entité supprimée, ou null si non trouvée.
 
-✅ **Toujours passer un `CancellationToken`** dans les méthodes asynchrones  
-→ Meilleure gestion des annulations et timeouts, surtout dans les APIs ou services long-running.
+**Exemple :**
+```csharp
+var deletedOrder = await repository.DeleteAndReturnAsync<Order>(orderId);
+if (deletedOrder != null)
+    Audit.Log($"Commande {deletedOrder.Id} supprimée par {user}");
+```
 
-✅ **Combiner `RestoreAsync` avec une stratégie de logs/audit**  
-→ Important pour retracer les restaurations (qui a restauré quoi, et quand).
+---
 
-✅ **Centraliser la logique de suppression** dans le Repository  
-→ Évite que des appels directs à `DbContext.Remove` cassent la convention de soft delete.
+## 📌 Bonnes Pratiques
 
-✅ **Utiliser des transactions (`TransactionScope` ou `BeginTransaction`)** pour les suppressions critiques  
-→ Garantit que plusieurs suppressions soient atomiques (toutes réussies ou toutes annulées).
-
-✅ **Documenter et former l’équipe**  
-→ S’assurer que tous les développeurs comprennent la différence entre *soft delete* et *hard delete* et savent quand utiliser chaque méthode.
+- ✅ Préférer `DeleteAsync` à `Remove` + `SaveChanges` → Moins d’oubli, code plus clair.
+- ✅ Utiliser `DeleteIfExistsAsync` dans les APIs REST → Évite de vérifier l’existence manuellement.
+- ✅ `TryDeleteAsync` pour les opérations groupées → Robustesse maximale.
+- ✅ Éviter `HardDeleteAsync` sauf cas justifiés → Conformité RGPD, audit, historique.
+- ✅ `DeleteFromQueryAsync` pour les grosses suppressions → Performances optimales.
+- ✅ Toujours utiliser `CancellationToken` → Contrôle des timeouts et annulation propre.
+- ✅ Logguer les `RestoreAsync` → Tracer qui restaure quoi et quand.
+- ✅ Encapsuler dans une transaction si plusieurs suppressions → Garantit l’atomicité.
+- ✅ Former l’équipe sur la différence soft/hard delete → Évite les erreurs critiques.
 
