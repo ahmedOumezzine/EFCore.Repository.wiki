@@ -61,7 +61,7 @@ Explorez les sections suivantes pour découvrir les fonctionnalités disponibles
 📦 **NuGet-ready** : Prêt à être packagé et publié.  
 🧪 **Testé** : Conçu pour être testé facilement avec SQLite ou InMemory.
 
-🔗 **Dépôt GitHub** : [Lien vers votre repo] *(à remplacer)*
+🔗 **Dépôt GitHub** : [[Lien vers votre repo](https://github.com/ahmedOumezzine/EFCore.Repository)]  
 
 ---
 
@@ -87,7 +87,7 @@ Ce repository est **facile à étendre**, et les contributeurs sont **les bienve
 Pour toute question, suggestion ou collaboration :
 
 📧 **Email** : [ahmedoumezzine@outlook.fr](mailto:ahmedoumezzine@outlook.fr)  
-🐞 **Issues GitHub** : [Ouvrir une issue](https://github.com/votre-repo/issues)
+🐞 **Issues GitHub** : [Ouvrir une issue](https://github.com/ahmedOumezzine/EFCore.Repository/issues)
 
 ---
 
