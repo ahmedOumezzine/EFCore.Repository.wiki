@@ -1,131 +1,224 @@
-# Méthodes de Requêtes SQL dans le Repository
+# 🔍 Méthodes de Requêtes SQL dans le Repository
 
-## Méthode `ExecuteSqlCommandAsync`
+Cette page décrit les méthodes disponibles dans `SqlRepository` pour
+exécuter des **requêtes SQL brutes** et des **commandes personnalisées**
+directement sur la base de données.
 
-### Overload 1
+> ⚠️ **Utilisation avancée** : Ces méthodes contournent EF Core Change
+> Tracker. À utiliser avec précaution.
+>
+> ✅ **Cas d'usage typiques** : - Requêtes complexes non supportées par
+> LINQ\
+> - Bulk operations (INSERT/UPDATE/DELETE massifs)\
+> - Procédures stockées\
+> - Performances critiques
 
-- **Description :** Exécute de manière asynchrone la requête SQL spécifiée contre la base de données.
+------------------------------------------------------------------------
 
-- **Paramètres :**
-  - `string sql` : La requête SQL à exécuter.
-  - `CancellationToken cancellationToken` : Un jeton d'annulation pour annuler l'opération.
+## 🛠️ Méthodes de base
 
-- **Retourne :** Une tâche représentant l'opération asynchrone. Le résultat de la tâche représente le nombre de lignes affectées.
+### 1. `ExecuteSqlCommandAsync(string sql, CancellationToken = default)`
 
-- **Exceptions :**
-  - `ArgumentNullException` : Lancée lorsque la requête SQL est nulle ou vide.
+Exécute une **commande SQL** (INSERT, UPDATE, DELETE, etc.) sans
+paramètres.
 
-- **Exemple d'Utilisation :**
+#### Paramètres
+|Nom   | Description  |
+| ------------ | ------------ |
+|  `sql`    | Requête SQL à exécuter.  |
+|   `cancellationToken`  |    Jeton d'annulation optionnel. |
+ 
 
-```
-  int rowsAffected = await repository.ExecuteSqlCommandAsync("DELETE FROM Products WHERE Price < 50");
-```
+#### Retourne
 
-### Overload 2
+-   `Task<int>` : Nombre de lignes affectées.
 
-Description : Exécute de manière asynchrone la requête SQL spécifiée contre la base de données avec des paramètres.
-
-Paramètres :
-
-string sql : La requête SQL à exécuter.
-params object[] parameters : Les paramètres à passer dans la requête SQL.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche représente le nombre de lignes affectées.
-
-Exceptions :
-
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
- ```
-int rowsAffected = await repository.ExecuteSqlCommandAsync("DELETE FROM Products WHERE Price < @p0", 50);
- ```
-### Overload 3
-Description : Exécute de manière asynchrone la requête SQL spécifiée contre la base de données avec des paramètres et un jeton d'annulation.
-
-Paramètres :
-
-string sql : La requête SQL à exécuter.
-IEnumerable<object> parameters : Les paramètres à passer dans la requête SQL.
-CancellationToken cancellationToken : Un jeton d'annulation pour annuler l'opération.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche représente le nombre de lignes affectées.
-
-Exceptions :
-
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
+#### Exceptions
+|Exception| Condition |
+| ------------ | ------------ |
+|   `ArgumentNullException`   |   Si `sql` est `null` ou vide.  |
+ 
 
 
- ```
-int rowsAffected = await repository.ExecuteSqlCommandAsync("DELETE FROM Products WHERE Price < @p0", new object[] { 50 }, cancellationToken);
- ```
-## Méthode GetFromRawSqlAsync<T>
-### Overload 1
-Description : Exécute de manière asynchrone une requête SQL brute et récupère une liste d'entités de type T depuis la base de données.
+#### Exemple
 
-Paramètres :
-
-string sql : La requête SQL brute à exécuter.
-CancellationToken cancellationToken : Un jeton d'annulation pour annuler l'opération.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche contient la liste des entités récupérées depuis la base de données.
-
-Exceptions :
-
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
-```
-List<Product> products = await repository.GetFromRawSqlAsync<Product>("SELECT * FROM Products");
+``` csharp
+int rows = await repository.ExecuteSqlCommandAsync(
+    "DELETE FROM Products WHERE Price < 50"
+);
 ```
 
-### Overload 2
-Description : Exécute de manière asynchrone une requête SQL brute et récupère une liste d'entités de type T depuis la base de données avec un paramètre.
+------------------------------------------------------------------------
 
-Paramètres :
+### 2. `ExecuteSqlCommandAsync(string sql, params object[] parameters)`
 
-string sql : La requête SQL brute à exécuter.
-object parameter : Le paramètre à passer dans la requête SQL.
-CancellationToken cancellationToken : Un jeton d'annulation pour annuler l'opération.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche contient la liste des entités récupérées depuis la base de données.
+Exécute une commande SQL avec paramètres positionnels.
 
-Exceptions :
+#### Exemple
 
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
- ```
-List<Product> products = await repository.GetFromRawSqlAsync<Product>("SELECT * FROM Products WHERE CategoryId = @p0", 1);
- ```
-### Overload 3
-Description : Exécute de manière asynchrone une requête SQL brute et récupère une liste d'entités de type T depuis la base de données avec des paramètres.
+``` csharp
+int rows = await repository.ExecuteSqlCommandAsync(
+    "UPDATE Products SET Price = Price * {0} WHERE CategoryId = {1}",
+    1.1m, 5
+);
+```
 
-Paramètres :
+------------------------------------------------------------------------
 
-string sql : La requête SQL brute à exécuter.
-IEnumerable<DbParameter> parameters : Les paramètres à passer dans la requête SQL.
-CancellationToken cancellationToken : Un jeton d'annulation pour annuler l'opération.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche contient la liste des entités récupérées depuis la base de données.
+### 3. `ExecuteSqlCommandAsync(string sql, IEnumerable<object> parameters, CancellationToken = default)`
 
-Exceptions :
+Exécute une commande SQL avec liste de paramètres et annulation.
 
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
+#### Exemple
 
- ```
-DbParameter parameter = new SqlParameter("@p0", 1);
-List<Product> products = await repository.GetFromRawSqlAsync<Product>("SELECT * FROM Products WHERE CategoryId = @p0", new[] { parameter });
- ```
-### Overload 4
-Description : Exécute de manière asynchrone une requête SQL brute et récupère une liste d'entités de type T depuis la base de données avec des paramètres et un jeton d'annulation.
+``` csharp
+var parameters = new object[] { 50, "Electronics" };
+int rows = await repository.ExecuteSqlCommandAsync(
+    "DELETE FROM Products WHERE Price < {0} AND Category = {1}",
+    parameters,
+    cancellationToken
+);
+```
 
-Paramètres :
+------------------------------------------------------------------------
 
-string sql : La requête SQL brute à exécuter.
-IEnumerable<object> parameters : Les paramètres à passer dans la requête SQL.
-CancellationToken cancellationToken : Un jeton d'annulation pour annuler l'opération.
-Retourne : Une tâche représentant l'opération asynchrone. Le résultat de la tâche contient la liste des entités récupérées depuis la base de données.
+## 📥 Méthodes de requête (SELECT)
 
-Exceptions :
+### 4. `GetFromRawSqlAsync<T>(string sql, CancellationToken = default)`
 
-ArgumentNullException : Lancée lorsque la requête SQL est nulle ou vide.
-Exemple d'Utilisation :
+Exécute une requête `SELECT` et retourne une liste d'entités.
 
- ```
-List<Product> products = await repository.GetFromRawSqlAsync<Product>("SELECT * FROM Products WHERE CategoryId = @p0", new object[] { 1 }, cancellationToken);
- ```
+#### Exemple
+
+``` csharp
+var products = await repository.GetFromRawSqlAsync<Product>(
+    "SELECT * FROM Products"
+);
+```
+
+------------------------------------------------------------------------
+
+### 5. `GetFromRawSqlAsync<T>(string sql, params object[] parameters)`
+
+Exécute une requête avec paramètres positionnels.
+
+``` csharp
+var products = await repository.GetFromRawSqlAsync<Product>(
+    "SELECT * FROM Products WHERE CategoryId = {0}", 1
+);
+```
+
+------------------------------------------------------------------------
+
+### 6. `GetFromRawSqlAsync<T>(string sql, IEnumerable<object> parameters, CancellationToken = default)`
+
+Version complète avec liste de paramètres et annulation.
+
+``` csharp
+var products = await repository.GetFromRawSqlAsync<Product>(
+    "SELECT * FROM Products WHERE Price BETWEEN {0} AND {1}",
+    new[] { 10.0, 100.0 },
+    cancellationToken
+);
+```
+
+------------------------------------------------------------------------
+
+### 7. `GetFromRawSqlAsync<T>(string sql, IEnumerable<DbParameter> parameters, CancellationToken = default)`
+
+Supporte les paramètres nommés (ex: `@price`, `@category`).
+
+#### Exemple (SQL Server)
+
+``` csharp
+var param1 = new SqlParameter("@min", 50);
+var param2 = new SqlParameter("@max", 200);
+
+var products = await repository.GetFromRawSqlAsync<Product>(
+    "SELECT * FROM Products WHERE Price BETWEEN @min AND @max",
+    new[] { param1, param2 }
+);
+```
+
+------------------------------------------------------------------------
+
+## 🚀 Méthodes avancées
+
+### 8. `ExecuteScalarAsync<T>(string sql, IEnumerable<object> parameters = null, CancellationToken = default)`
+
+Récupère une valeur unique (ex: COUNT, MAX, SUM).
+
+``` csharp
+int count = await repository.ExecuteScalarAsync<int>(
+    "SELECT COUNT(*) FROM Products WHERE IsActive = 1"
+);
+
+decimal maxPrice = await repository.ExecuteScalarAsync<decimal>(
+    "SELECT MAX(Price) FROM Products"
+);
+```
+
+------------------------------------------------------------------------
+
+### 9. `GetSingleFromSqlAsync<T>(string sql, IEnumerable<object> parameters = null, CancellationToken = default)`
+
+Retourne un seul résultat ou `null`.
+
+``` csharp
+var topProduct = await repository.GetSingleFromSqlAsync<Product>(
+    "SELECT TOP 1 * FROM Products ORDER BY Price DESC"
+);
+```
+
+------------------------------------------------------------------------
+
+### 10. `ExistsBySqlAsync(string sql, IEnumerable<object> parameters = null, CancellationToken = default)`
+
+Vérifie si au moins une ligne correspond à la requête.
+
+``` csharp
+bool exists = await repository.ExistsBySqlAsync(
+    "SELECT COUNT(*) FROM Products WHERE Name = {0}",
+    new[] { "iPhone" }
+);
+```
+
+------------------------------------------------------------------------
+
+### 11. `ExecuteStoredProcedureAsync(string procedureName, IEnumerable<object> parameters = null, CancellationToken = default)`
+
+Exécute une procédure stockée.
+
+``` csharp
+await repository.ExecuteStoredProcedureAsync(
+    "UpdateProductStats",
+    new object[] { 123 }
+);
+```
+
+------------------------------------------------------------------------
+
+### 12. `ExecuteInTransactionAsync(string sql, IEnumerable<object> parameters = null, CancellationToken = default)`
+
+Exécute une commande SQL dans une transaction.
+
+``` csharp
+await repository.ExecuteInTransactionAsync(
+    "UPDATE Accounts SET Balance = Balance - 100 WHERE Id = 1; " +
+    "UPDATE Accounts SET Balance = Balance + 100 WHERE Id = 2;"
+);
+```
+
+------------------------------------------------------------------------
+
+## ⚠️ Bonnes pratiques et avertissements
+
+-   ✅ Utilise des **paramètres** (`{0}`, `@param`) → évite les
+    injections SQL\
+-   ✅ Évite `string.Concat` ou interpolation directe → risques de
+    sécurité\
+-   ✅ Utilise `ExecuteScalarAsync` pour `COUNT`, `MAX`, etc. → plus
+    performant que `GetFromRawSqlAsync`\
+-   ✅ Préfère **LINQ** quand c'est possible → plus sûr et maintenable\
+-   ✅ Teste toujours les requêtes SQL **en isolation** avant de les
+    intégrer
