@@ -1,37 +1,94 @@
-# Bienvenue sur le Wiki de EFCore.Repository
-  
+# 🏠 Bienvenue sur le Wiki de `AhmedOumezzine.EFCore.Repository`
 
-Le pattern de repository générique pour Entity Framework Core - un sujet qui divise. Certains le rejettent complètement, d'autres l'adorent et s'enthousiasment à son évocation.
+> **"Un repository générique bien conçu n’est pas une abstraction inutile — c’est un levier de productivité."**
 
-Comme pour toute chose, le pattern de repository générique a ses avantages et ses inconvénients. C'est à vous de décider s'il convient à votre projet. Vous pouvez l'utiliser seulement pour certaines parties de votre application, sans adopter complètement le pattern de repository générique !
+Ce projet propose une **implémentation légère, flexible et moderne** du **pattern Repository générique** pour **Entity Framework Core**, conçue pour **accélérer le développement** sans sacrifier la souplesse.
 
-L'avantage d'avoir un repository générique CRUD est que vous pouvez en hériter, lui passer le type d'entité, et obtenir un repository CRUD pour n'importe quel type d'entité avec un minimum de code.
+---
+
+## 🔍 Pourquoi utiliser ce Repository ?
+
+Le pattern Repository divise… mais **il a aussi ses avantages** :
+- ✅ Réduit la duplication de code CRUD
+- ✅ Centralise la logique de base de données
+- ✅ Facilite les tests unitaires
+- ✅ Compatible avec le soft delete, la pagination, les projections, etc.
+- ✅ Léger, extensible, et **100 % compatible .NET 6/7/8/9**
+
+> 💡 **Vous n’êtes pas obligé de tout utiliser** :  
+> Intégrez seulement les parties dont vous avez besoin.  
+> Vous pouvez combiner ce repository avec des repositories spécifiques (`IProductRepository`, etc.).
+
+---
+
+## 📚 Documentation
+
+Explorez les sections suivantes pour découvrir les fonctionnalités disponibles :
+
+| 🔧 Section | 📌 Description |
+|----------|----------------|
+| [Configuration](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/Configuration-et-Enregistrement-des-Services) | Intégration avec DI dans ASP.NET Core, Minimal API, etc. |
+| [AddRepository](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/M%C3%A9thodes-d'Ajout) | Ajout d'entités (synchrone, asynchrone, bulk) |
+| [UpdateRepository](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/M%C3%A9thodes-de-mise-%C3%A0-jour) | Mise à jour d'entités et bulk update |
+| [DeleteRepository](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/M%C3%A9thodes-de-Suppression) | Suppression (soft/hard delete, bulk) |
+| [GetListAsyncRepository](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/M%C3%A9thodes-de-R%C3%A9cup%C3%A9ration-de-Liste) | Récupération de listes (filtres, pagination, projections) |
+| [SqlRepository](https://github.com/ahmedOumezzine/EFCore.Repository/wiki/M%C3%A9thodes-de-Requ%C3%AAtes-SQL) | Requêtes SQL brutes et procédures stockées |
 
 
+---
 
-## Introduction
-Ce wiki documente les différentes parties du projet EFCore.Repository. Vous trouverez ici des informations sur les méthodes d'ajout, de mise à jour, de suppression, et bien plus encore.
+## 🚀 Fonctionnalités clés
 
-## Sections
+| Fonctionnalité | Supportée ? | Détails |
+|---------------|------------|--------|
+| ✅ Soft Delete | Oui | `IsDeleted`, `DeletedOnUtc` |
+| ✅ Pagination | Oui | `PaginatedList<T>` |
+| ✅ Projections | Oui | `Select` vers DTO |
+| ✅ Specifications | Oui | Réutilisation de critères |
+| ✅ Transactions | Oui | `BeginTransactionAsync()` |
+| ✅ Raw SQL | Oui | `ExecuteSqlCommandAsync`, `GetFromRawSqlAsync` |
+| ✅ Bulk Operations | Oui | `UpdateFromQueryAsync`, `DeleteFromQueryAsync` |
+| ✅ Async par défaut | Oui | Meilleures performances |
+| ✅ Testable | Oui | Compatible avec Moq, SQLite en mémoire |
 
-- [Méthodes d'ajout](Méthodes-d'ajout)
-- [Méthodes de mise à jour](Méthodes-de-mise-à-jour)
-- [Méthodes de suppression](Méthodes-de-suppression)
-- [Requêtes de lecture](Méthodes-de-Récupération)
-- [Méthodes de Requêtes SQL](Méthodes-de-Requêtes-SQL)
-- [Configurations et paramètres](Configuration-Settings)
+---
 
+## 💼 À propos du projet
 
-## À propos
-EFCore.Repository est une bibliothèque pour simplifier les opérations de base de données avec Entity Framework Core. Pour plus d'informations, visitez la page du dépôt [GitHub](https://github.com/ahmedOumezzine/EFCore.Repository).
+`AhmedOumezzine.EFCore.Repository` est une bibliothèque open source conçue pour **simplifier les opérations courantes avec Entity Framework Core**, tout en restant **légère, performante et facile à étendre**.
 
-## Licence
+🔧 **Fine layer** : Pas d’abstraction excessive — juste ce qu’il faut.  
+📦 **NuGet-ready** : Prêt à être packagé et publié.  
+🧪 **Testé** : Conçu pour être testé facilement avec SQLite ou InMemory.
 
-Ce projet est sous licence libre, ouverte à une utilisation commerciale et non commerciale.
+🔗 **Dépôt GitHub** : [Lien vers votre repo] *(à remplacer)*
 
+---
 
-## Feedback
-Nous aimerions recevoir vos retours sur les fonctionnalités manquantes dans notre projet. Notre couche est très fine et facile à étendre pour ajouter de nouvelles fonctionnalités. Les contributeurs sont les bienvenus !
+## 📄 Licence
 
-## Contact
-Pour toute question ou suggestion, veuillez ouvrir une [issue](https://github.com/ahmedOumezzine/EFCore.Repository/issues) ou nous contacter à ahmedoumezzine@outlook.fr.
+Ce projet est publié sous licence **MIT** — libre d’utilisation, modification et distribution, **même à des fins commerciales**.
+
+[[Consultez la licence complète](https://github.com/ahmedOumezzine/EFCore.Repository/blob/main/LICENSE.txt)](LICENSE)
+
+---
+
+## 💬 Feedback & Contributions
+
+Nous apprécions vos retours !  
+👉 Si vous manquez de fonctionnalités, **ouvrez une issue** ou **proposez une PR**.
+
+Ce repository est **facile à étendre**, et les contributeurs sont **les bienvenus** !
+
+---
+
+## 📧 Contact
+
+Pour toute question, suggestion ou collaboration :
+
+📧 **Email** : [ahmedoumezzine@outlook.fr](mailto:ahmedoumezzine@outlook.fr)  
+🐞 **Issues GitHub** : [Ouvrir une issue](https://github.com/votre-repo/issues)
+
+---
+
+> 🎯 **Objectif** : Faire de EF Core une expérience fluide, sans se réinventer la roue à chaque projet.
