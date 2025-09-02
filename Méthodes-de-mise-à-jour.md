@@ -1,77 +1,157 @@
-# Méthodes de Mise à Jour dans le Repository
+# 🔁 Méthodes de Mise à Jour dans le Repository
 
-## Méthode `Update<TEntity>`
-### Description
-Met à jour de manière synchrone une entité spécifiée dans la base de données.
+Cette page décrit les méthodes disponibles dans `UpdateRepository` pour mettre à jour des entités dans la base de données.  
 
-- **Paramètres :**
-  - `TEntity entity` : L'entité à mettre à jour.
+Le repository prend en charge :  
+- ✅ Mise à jour synchrone et asynchrone  
+- ✅ Mise à jour par lot (bulk)  
+- ✅ Gestion d'erreurs  
+- ✅ Mise à jour conditionnelle  
+- ✅ Optimisation des performances  
 
-- **Exceptions :**
-  - `ArgumentNullException` : Lancée lorsque l'entité est null.
-  - `InvalidOperationException` : Lancée si le type d'entité n'est pas partie du modèle DbContext d'EF Core ou si la valeur de la clé primaire de l'entité n'est pas valide.
+> ⚠️ **Suivi d’entité** : Par défaut, EF Core suit les entités chargées.  
+> Utilise `AsNoTracking()` si tu charges des entités uniquement pour les mettre à jour.
 
-### Exemple d'Utilisation  
- ```csharp
-  var product = repository.FindById<Product>(productId);
-  product.Name = "Updated Product";
-  repository.Update(product);
-  repository.SaveChanges();
+---
+
+## 🔧 Méthodes de base
+
+### 1. `Update<TEntity>(TEntity entity)`
+Met à jour **de manière synchrone** une entité dans la base.
+
+#### Paramètres
+| Nom | Description |
+|-----|-------------|
+| `entity` | L'entité à mettre à jour (non `null`). |
+
+#### Exceptions
+| Exception | Condition |
+|-----------|-----------|
+| `ArgumentNullException` | Si `entity` est `null`. |
+| `InvalidOperationException` | Si l'entité n’appartient pas au modèle ou si la clé primaire est invalide. |
+
+#### Exemple
+```csharp
+var product = await repository.GetByIdAsync<Product>(productId);
+product.Name = "Produit mis à jour";
+repository.Update(product);
+await repository.SaveChangesAsync();
 ```
 
-## Méthode Update<TEntity>
-### Description : 
-Met à jour de manière synchrone une collection d'entités spécifiée dans la base de données.
+---
 
-- **Paramètres :**
-  - IEnumerable<TEntity> entities : La collection d'entités à mettre à jour.
-- **Exceptions :**
+### 2. `Update<TEntity>(IEnumerable<TEntity> entities)`
+Met à jour une collection d'entités (synchrone).
 
-  - ArgumentNullException : Lancée lorsque la collection d'entités est null.
-### Exemple d'Utilisation :
-```
-var products = repository.GetAll<Product>().ToList();
+#### Paramètres
+- `entities` : Collection d'entités à mettre à jour (non `null`).
+
+#### Exemple
+```csharp
+var products = await repository.GetListAsync<Product>(p => p.CategoryId == 5);
 products.ForEach(p => p.Price += 10.0);
 repository.Update(products);
-repository.SaveChanges();
+await repository.SaveChangesAsync();
 ```
 
-## Méthode UpdateAsync<TEntity>
-### Description : 
-Met à jour de manière asynchrone une entité spécifiée dans la base de données.
+---
 
-- **Paramètres :**
+### 3. `UpdateAsync<TEntity>(TEntity entity, CancellationToken = default)`
+Met à jour **asynchrone** une entité.
 
-  - TEntity entity : L'entité à mettre à jour.
-  - CancellationToken cancellationToken : Jeton d'annulation optionnel pour l'opération asynchrone.
-Retourne : Une tâche représentant l'opération asynchrone avec le nombre d'entités mises à jour.
+#### Retourne
+- `Task<int>` : Nombre d'entités affectées (souvent 1).
 
-- **Exceptions :**
-
-  - ArgumentNullException : Lancée lorsque l'entité est null.
-  - InvalidOperationException : Lancée si le type d'entité n'est pas partie du modèle DbContext d'EF Core ou si la valeur de la clé primaire de l'entité n'est pas valide.
-### Exemple d'Utilisation :
-  ```
-var product = await repository.FindAsync<Product>(productId);
+#### Exemple
+```csharp
+var product = await repository.GetByIdAsync<Product>(productId);
 product.Price += 20.0;
-await repository.UpdateAsync(product); 
-  ```
-## Méthode UpdateAsync<TEntity>
-### Description :
- Met à jour de manière asynchrone une collection d'entités spécifiée dans la base de données.
+await repository.UpdateAsync(product);
+```
 
-- **Paramètres :**
+---
 
-  - IEnumerable<TEntity> entities : La collection d'entités à mettre à jour.
-  - CancellationToken cancellationToken : Jeton d'annulation optionnel pour l'opération asynchrone.
-- **Retourne** : Une tâche représentant l'opération asynchrone avec le nombre d'entités mises à jour.
+### 4. `UpdateAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken = default)`
+Met à jour une collection d'entités (asynchrone).
 
-- **Exceptions :**
-
-  - ArgumentNullException : Lancée lorsque la collection d'entités est null.
-### Exemple d'Utilisation :
-  ```
-var products = await repository.GetAllAsync<Product>();
+#### Exemple
+```csharp
+var products = await repository.GetListAsync<Product>(p => p.IsActive);
 products.ForEach(p => p.Price += 5.0);
-await repository.UpdateAsync(products); 
-  ```
+await repository.UpdateAsync(products);
+```
+
+---
+
+## 🚀 Méthodes avancées
+
+### 5. `UpdateIfExistsAsync<TEntity>(TEntity entity, CancellationToken = default)`
+Met à jour uniquement si l’entité existe.
+
+- **Retourne** : `Task<bool>` → `true` si mise à jour, `false` sinon.
+
+#### Exemple
+```csharp
+bool updated = await repository.UpdateIfExistsAsync(product);
+if (!updated) Console.WriteLine("Produit non trouvé.");
+```
+
+---
+
+### 6. `TryUpdateAsync<TEntity>(TEntity entity, CancellationToken = default)`
+Tente une mise à jour **sans lever d’exception**.
+
+- **Retourne** : `Task<bool>` → succès ou échec.  
+- **Utilité** : Idéal pour des batchs robustes ou APIs.
+
+#### Exemple
+```csharp
+bool success = await repository.TryUpdateAsync(product);
+if (!success) Log("Échec de mise à jour");
+```
+
+---
+
+### 7. `UpdateFromQueryAsync<TEntity>(Expression<Func<TEntity, bool>> predicate, Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> updateAction)`
+Mise à jour **sans charger en mémoire** (EF Core 7+).
+
+- ✅ Très performant  
+- ✅ Idéal pour les mises à jour de masse
+
+#### Exemple
+```csharp
+await repository.UpdateFromQueryAsync<Product>(
+    p => p.CategoryId == 3,
+    p => p.SetProperty(x => x.Discount, x => x.Discount + 0.1m)
+);
+```
+
+---
+
+### 8. `UpdateRangeAsync<TEntity>(IEnumerable<TEntity> entities, CancellationToken = default)`
+Alias clair de `UpdateAsync(IEnumerable<TEntity>)`.
+
+#### Exemple
+```csharp
+await repository.UpdateRangeAsync(products);
+```
+
+---
+
+### 9. `UpdateAndRefreshAsync<TEntity>(TEntity entity, CancellationToken = default)`
+Met à jour **et recharge l’entité** (utile pour récupérer les champs calculés par la BDD).
+
+#### Exemple
+```csharp
+await repository.UpdateAndRefreshAsync(product);
+// product.LastModifiedOnUtc mis à jour par trigger DB
+```
+
+---
+
+## 📌 Bonnes pratiques
+
+✅ Préfère **UpdateAsync** plutôt que `Update + SaveChanges` → plus clair et efficace  
+✅ Utilise **UpdateFromQueryAsync** pour les mises à jour en masse → évite le chargement mémoire  
+✅ Utilise **TryUpdateAsync** pour les batchs → robustesse accrue  
+✅ Attention aux entités **non suivies** : appelle `Attach` avant `Update`  
